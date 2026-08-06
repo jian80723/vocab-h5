@@ -4769,8 +4769,7 @@ function render(){
   nextBtn.disabled=idx===queue.length-1;
   updateSRChip(w.word);
   card.classList.remove("flipped");
-  document.querySelectorAll(".speak-btn.speaking").forEach(b=>b.classList.remove("speaking"));
-  if('speechSynthesis' in window)speechSynthesis.cancel();
+  stopSpeech();
   card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");
 }
 function updateSRChip(word){
@@ -4975,7 +4974,7 @@ function chooseOpt(q,correct,btn,oc){
   fb.appendChild(nb);
   nb.focus();
 }
-function nextQuiz(){if('speechSynthesis' in window)speechSynthesis.cancel();quizIdx++;if(quizIdx>=quizQueue.length)finishQuiz();else renderQuiz();}
+function nextQuiz(){stopSpeech();quizIdx++;if(quizIdx>=quizQueue.length)finishQuiz();else renderQuiz();}
 function finishQuiz(){
   $("quizBar").style.width="100%";
   $("quizBody").style.display="none";
@@ -4998,19 +4997,32 @@ function finishQuiz(){
     $("quizAgain").style.display="";
   }else{wl.innerHTML="";$("quizAgain").style.display="none";}
 }
-function closeQuiz(){if('speechSynthesis' in window)speechSynthesis.cancel();$("quizOverlay").classList.remove("show");}
+function closeQuiz(){stopSpeech();$("quizOverlay").classList.remove("show");}
 let toastT;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200);}
 
 /* ===== 发音 ===== */
+// 移动端微信/安卓自带浏览器对 speechSynthesis 支持很差（静默失败），
+// 故：单词优先用有道 dictvoice <audio>（MP3，通杀所有浏览器，美音清晰）；
+//     短句优先 speechSynthesis（更自然），检测到静默失败则自动降级为逐词有道拼读。
 let voices=[];
 const US_PREMIUM=["Samantha","Alex","Victoria","Allison","Ava","Susan","Zoe","Nora","Evan","Mark","Aaron"];
+const ttsAvail=('speechSynthesis' in window);
+let ttsKnownBroken=false;   // speechSynthesis 静默失败标记
+let voicesLoaded=false;     // 语音列表是否已加载完
+let yaEl=null;              // 共享 <audio>（有道音源）
+let speakToken=0;           // 发音代际，快速连点时作废上一轮 async
 function loadVoices(){
-  if(!('speechSynthesis' in window))return;
-  voices=speechSynthesis.getVoices().filter(v=>/en[-_]US/i.test(v.lang));
+  if(!ttsAvail)return;
+  const all=speechSynthesis.getVoices();
+  if(!all.length)return;          // 尚未加载，等 onvoiceschanged
+  voicesLoaded=true;
+  voices=all.filter(v=>/en[-_]US/i.test(v.lang));
+  if(!voices.length)voices=all.filter(v=>/^en/i.test(v.lang));
+  if(!voices.length)ttsKnownBroken=true;  // 无任何英语语音 → TTS 说不了英语，句子走逐词有道
 }
 loadVoices();
-if('speechSynthesis' in window && 'onvoiceschanged' in speechSynthesis){
+if(ttsAvail && 'onvoiceschanged' in speechSynthesis){
   speechSynthesis.onvoiceschanged=loadVoices;
 }
 function pickVoice(){
@@ -5024,20 +5036,76 @@ function pickVoice(){
   if(google)return google;
   return voices[0];
 }
+function stopSpeech(){
+  speakToken++;
+  if(ttsAvail){try{speechSynthesis.cancel();}catch(e){}}
+  if(yaEl){try{yaEl.pause();}catch(e){}}
+  document.querySelectorAll(".speak-btn.speaking,.q-speak.speaking").forEach(b=>b.classList.remove("speaking"));
+}
+function youdaoPlay(text){
+  return new Promise(res=>{
+    if(!yaEl)yaEl=new Audio();
+    const a=yaEl;
+    a.preload='auto';
+    a.src='https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=2';
+    a.onended=()=>res(true);
+    a.onerror=()=>res(false);
+    a.play().catch(()=>res(false));
+  });
+}
+function speakViaTTS(text,rate){
+  return new Promise(resolve=>{
+    if(!ttsAvail){resolve(false);return;}
+    let started=false,settled=false;
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="en-US";u.rate=rate;u.pitch=1;u.volume=1;
+    const v=pickVoice();
+    if(v){u.voice=v;u.lang=v.lang;}
+    u.onstart=()=>{started=true;};
+    u.onend=()=>{if(!settled){settled=true;resolve(true);}};
+    u.onerror=()=>{if(!settled){settled=true;resolve(started);}};
+    try{speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){resolve(false);}
+    setTimeout(()=>{if(!settled && !started){settled=true;ttsKnownBroken=true;try{speechSynthesis.cancel();}catch(e){}resolve(false);}},1200);
+  });
+}
+async function playViaYouDao(text,token){
+  const single=/^\s*[A-Za-z][A-Za-z'-]*\s*$/;
+  if(single.test(text)){
+    if(await youdaoPlay(text))return true;
+    if(token!==speakToken)return false;
+    if(ttsAvail && !ttsKnownBroken)return await speakViaTTS(text,0.9);
+    return false;
+  }
+  const words=text.match(/[A-Za-z']+/g)||[];
+  for(const w of words){
+    if(token!==speakToken)return false;
+    await youdaoPlay(w);
+    if(token!==speakToken)return false;
+    await new Promise(r=>setTimeout(r,90));
+  }
+  return true;
+}
 function speakText(text,btn,rate){
-  if(!('speechSynthesis' in window)){alert("当前浏览器不支持语音合成");return;}
-  speechSynthesis.cancel();
-  document.querySelectorAll(".speak-btn.speaking").forEach(b=>b.classList.remove("speaking"));
-  if(!voices.length)loadVoices();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang="en-US";
-  u.rate=rate;u.pitch=1;u.volume=1;
-  const v=pickVoice();
-  if(v)u.voice=v;
-  btn.classList.add("speaking");
-  u.onend=()=>btn.classList.remove("speaking");
-  u.onerror=()=>btn.classList.remove("speaking");
-  speechSynthesis.speak(u);
+  const myToken=++speakToken;
+  if(ttsAvail){try{speechSynthesis.cancel();}catch(e){}}
+  if(yaEl){try{yaEl.pause();}catch(e){}}
+  document.querySelectorAll(".speak-btn.speaking,.q-speak.speaking").forEach(b=>b.classList.remove("speaking"));
+  if(btn)btn.classList.add("speaking");
+  const done=()=>{if(myToken===speakToken && btn)btn.classList.remove("speaking");};
+  (async()=>{
+    const isSentence=text.trim().split(/\s+/).length>=2;
+    let ok=false;
+    if(isSentence && ttsAvail && !ttsKnownBroken){
+      ok=await speakViaTTS(text,rate);
+      if(myToken!==speakToken)return;
+    }
+    if(!ok){
+      ok=await playViaYouDao(text,myToken);
+      if(myToken!==speakToken)return;
+      if(!ok && ttsAvail && !ttsKnownBroken)ok=await speakViaTTS(text,rate);
+    }
+    if(myToken===speakToken)done();
+  })();
 }
 function speak(){speakText(curWord().word,speakBtn,0.9);}
 function speakSentence(){speakText(curWord().example||curWord().word,speakSentBtn,0.85);}
