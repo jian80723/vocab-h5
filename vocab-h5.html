@@ -841,10 +841,62 @@ body{
 .cal-wrong{background:rgba(244,63,94,.12);color:var(--c-unknown-dark)}
 .cal-wrong:hover{background:rgba(244,63,94,.2);transform:translateY(-2px);box-shadow:0 10px 24px rgba(244,63,94,.25)}
 .cal-wrong b{color:var(--c-unknown-dark)}
+
+/* ===== 关于作者 ===== */
+.about{background:var(--c-card);border-radius:var(--radius);box-shadow:0 8px 24px rgba(99,102,241,.08);overflow:hidden;border:1px solid rgba(99,102,241,.10)}
+.about-head{display:flex;align-items:center;gap:11px;padding:13px 16px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.about-emoji{font-size:20px;line-height:1;flex-shrink:0}
+.about-title{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.about-title b{font-size:14px;color:var(--c-text);font-weight:700}
+.about-title small{font-size:11.5px;color:var(--c-text-light)}
+.about-toggle{background:none;border:none;font-size:13px;color:var(--c-text-light);transition:transform var(--t-fast);padding:4px 6px;line-height:1}
+.about.collapsed .about-toggle{transform:rotate(-90deg)}
+.about-body{padding:0 16px 15px;display:flex;flex-direction:column;gap:9px;max-height:520px;opacity:1;overflow:hidden;transition:max-height var(--t-normal),opacity var(--t-normal),padding var(--t-normal)}
+.about.collapsed .about-body{max-height:0;opacity:0;padding-top:0;padding-bottom:0;pointer-events:none}
+.about-body p{font-size:12.5px;color:var(--c-text-light);line-height:1.75}
+.about-body p b{color:var(--c-text);font-weight:600}
+.about-mail{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.about-mail .mail-tag{font-size:11px;color:var(--c-text-light)}
+.about-mail a{color:var(--c-primary);text-decoration:none;font-weight:600;word-break:break-all}
+.about-mail a:active{opacity:.65}
+.about-pay{display:flex;align-items:center;gap:13px;padding:12px;background:linear-gradient(135deg,rgba(99,102,241,.07),rgba(168,85,247,.07));border-radius:16px;margin-top:2px}
+.about-qr{width:108px;height:108px;border-radius:12px;flex-shrink:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.08);object-fit:contain;display:block}
+.about-pay-text{display:flex;flex-direction:column;gap:3px;line-height:1.5;min-width:0}
+.about-pay-text b{font-size:13px;color:var(--c-text);font-weight:700}
+.about-pay-text small{font-size:11px;color:var(--c-text-light)}
+.about-thanks{color:var(--c-unknown)!important;font-weight:600}
 </style>
 </head>
 <body>
 <div class="app" id="app">
+  <section class="about" id="about">
+    <div class="about-head" id="aboutHead">
+      <span class="about-emoji">👋</span>
+      <div class="about-title">
+        <b>关于作者 · 免费使用</b>
+        <small>作者 wayen23 · 无广告 · 永久免费</small>
+      </div>
+      <span class="about-toggle" id="aboutToggle">▾</span>
+    </div>
+    <div class="about-body" id="aboutBody">
+      <p>本应用由 <b>wayen23</b> 开发，<b>免费提供</b>给大家学习使用，不含任何广告、付费墙或功能限制，请放心使用。</p>
+      <p>如有意见、建议或发现 bug，欢迎通过邮件向作者留言，你的反馈能让它更好：</p>
+      <p class="about-mail">
+        <span class="mail-tag">📮 邮箱</span>
+        <a href="mailto:2429066739@qq.com?subject=雅思词汇H5%20反馈">2429066739@qq.com</a>
+      </p>
+      <div class="about-pay">
+        <img class="about-qr" id="aboutQr" alt="微信收款码" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj4KPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIxNCIgZmlsbD0iI2ZmZmZmZiIvPgo8ZyBmaWxsPSIjMWUyOTNiIj4KPHJlY3QgeD0iMTIiIHk9IjEyIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHJ4PSI3Ii8+PHJlY3QgeD0iNzgiIHk9IjEyIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHJ4PSI3Ii8+PHJlY3QgeD0iMTIiIHk9Ijc4IiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHJ4PSI3Ii8+CjwvZz4KPGcgZmlsbD0iI2ZmZmZmZiI+PHJlY3QgeD0iMTgiIHk9IjE4IiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSI0Ii8+PHJlY3QgeD0iODQiIHk9IjE4IiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSI0Ii8+PHJlY3QgeD0iMTgiIHk9Ijg0IiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSI0Ii8+PC9nPgo8ZyBmaWxsPSIjMWUyOTNiIj48cmVjdCB4PSIyMiIgeT0iMjIiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiLz48cmVjdCB4PSI4OCIgeT0iMjIiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiLz48cmVjdCB4PSIyMiIgeT0iODgiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiLz48L2c+CjxnIGZpbGw9IiMxZTI5M2IiPgo8cmVjdCB4PSI0OCIgeT0iMTIiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+PHJlY3QgeD0iNjAiIHk9IjEyIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9IjcyIiB5PSIxMiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPHJlY3QgeD0iNDgiIHk9IjI0IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9IjcyIiB5PSIyNCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPHJlY3QgeD0iNDgiIHk9IjM2IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9IjYwIiB5PSIzNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPHJlY3QgeD0iODQiIHk9IjQ4IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9Ijk2IiB5PSI0OCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPHJlY3QgeD0iODQiIHk9IjYwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9Ijk2IiB5PSI2MCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPHJlY3QgeD0iODQiIHk9IjcyIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9Ijk2IiB5PSI3MiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPHJlY3QgeD0iNDgiIHk9Ijg0IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9IjYwIiB5PSI4NCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPHJlY3QgeD0iNDgiIHk9Ijk2IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9IjcyIiB5PSI5NiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz48cmVjdCB4PSI5NiIgeT0iOTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+CjxyZWN0IHg9IjYwIiB5PSI0OCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz48cmVjdCB4PSI3MiIgeT0iNDgiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+CjxyZWN0IHg9IjcyIiB5PSI2MCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPHJlY3QgeD0iNjAiIHk9IjcyIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9IjcyIiB5PSI3MiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz4KPC9nPgo8ZyBmaWxsPSIjY2JkNWUxIj4KPHJlY3QgeD0iNjAiIHk9IjI0IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9IjYwIiB5PSI2MCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz48cmVjdCB4PSI0OCIgeT0iNjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+PHJlY3QgeD0iNjAiIHk9Ijg0IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMSIvPjxyZWN0IHg9Ijg0IiB5PSI4NCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEiLz48cmVjdCB4PSI5NiIgeT0iODQiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+CjwvZz4KPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMjIiIGZpbGw9IiMwN2MxNjAiLz4KPHRleHQgeD0iNjAiIHk9IjY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjI2IiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIj7CpTwvdGV4dD4KPC9zdmc+Cg==">
+        <div class="about-pay-text">
+          <b>☕ 请作者喝杯咖啡</b>
+          <small>如蒙认可，可微信扫码随意资助</small>
+          <small>支持本应用的持续开发与维护</small>
+          <small class="about-thanks">感谢支持 ❤️</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="header">
     <h1>雅思词汇<small id="libCount">3520 词</small></h1>
     <div class="header-right">
@@ -5264,6 +5316,19 @@ $("stage").addEventListener("touchend",e=>{
   document.addEventListener('gesturechange',pd,{passive:false});
   document.addEventListener('gestureend',pd,{passive:false});
   document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1){pd(e);}},{passive:false});
+})();
+
+/* ===== 关于作者：折叠展开 + 记忆 ===== */
+(function(){
+  const about=$("about"),head=$("aboutHead"),KEY="vocab_about_collapsed";
+  if(!about||!head)return;
+  function applyCollapsed(){about.classList.toggle("collapsed",localStorage.getItem(KEY)==="1");}
+  applyCollapsed();
+  head.addEventListener("click",()=>{
+    const next=about.classList.contains("collapsed")?"0":"1";
+    localStorage.setItem(KEY,next);
+    about.classList.toggle("collapsed");
+  });
 })();
 
 /* ===== 启动 ===== */
