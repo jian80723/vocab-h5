@@ -817,7 +817,7 @@ body{
   display:flex;align-items:center;justify-content:center;transition:all var(--t-fast);flex:0 0 auto;
 }
 .cal-arrow:hover{background:var(--c-primary);color:#fff}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-width:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-width:0}
 .cal-dow{font-size:11px;font-weight:700;color:var(--c-text-light);text-align:center;padding-bottom:3px}
 .cal-cell{
   position:relative;aspect-ratio:1/.9;display:flex;align-items:center;justify-content:center;
@@ -844,7 +844,13 @@ body{
 .cal-wrong{background:rgba(244,63,94,.12);color:var(--c-unknown-dark)}
 .cal-wrong:hover{background:rgba(244,63,94,.2);transform:translateY(-2px);box-shadow:0 10px 24px rgba(244,63,94,.25)}
 .cal-wrong b{color:var(--c-unknown-dark)}
+@media(max-width:480px){
+  #calOverlay{padding:12px}
+  .overlay-card.cal-card{padding:16px}
+}
 @media(max-width:360px){
+  #calOverlay{padding:10px}
+  .overlay-card.cal-card{padding:14px}
   .cal-summary{gap:6px}
   .cal-summary > div{padding:8px 2px}
   .cal-summary b{font-size:17px}
