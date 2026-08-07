@@ -4686,6 +4686,9 @@ function wrongCount(){return Object.keys(wrongStore).length;}
 /* ===== 会话 ===== */
 const $=id=>document.getElementById(id);
 let mode="all",queue=[],idx=0,known=0,unknown=0,animating=false;
+const ALL_POS_KEY="vocab_ielts_all_pos_v1";
+function loadAllPos(){const n=parseInt(localStorage.getItem(ALL_POS_KEY));return Number.isFinite(n)&&n>0?n:0;}
+function saveAllPos(i){try{localStorage.setItem(ALL_POS_KEY,String(i));}catch(e){}}
 const card=$("card"),bar=$("bar"),cur=$("cur"),
       total=$("total"),kCnt=$("kCnt"),uCnt=$("uCnt"),
       prevBtn=$("prevBtn"),nextBtn=$("nextBtn"),
@@ -4731,6 +4734,7 @@ function refreshCounts(){
 function startSession(m){
   mode=m;setModeActive(m);
   queue=buildQueue(m);idx=0;known=0;unknown=0;
+  if(m==="all"&&queue.length){idx=Math.min(loadAllPos(),queue.length-1);while(idx<queue.length-1&&isMastered(WORDS[queue[idx]].word))idx++;}
   kCnt.textContent=0;uCnt.textContent=0;
   done.classList.remove("show");
   actions.style.display="";
@@ -4863,6 +4867,7 @@ function go(n){
   card.classList.add(dir==="right"?"leave-left":"leave-right");
   setTimeout(()=>{
     idx=n;
+    if(mode==="all")saveAllPos(idx);
     card.classList.remove("leave-left","leave-right");
     render();
     animating=false;
